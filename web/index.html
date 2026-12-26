@@ -145,10 +145,13 @@ const SNAP={sfi:96,kp:3,a:15,at:'2026-12-25T12:00:00Z',live:false};
 const TG=[[9,'Локальна','Не виходить за межі репітера'],[91,'Worldwide','Всесвітня група'],[92,'Europe','Загальноєвропейська група'],[255,'Україна','Головна національна група, TS1. Міст D-STAR DCS002U'],[2555,'Ukraine-DIGI','TS2. Міст DMR, D-STAR, YSF і Wires-X'],[2556,'EchoLink Ukraine','TS1. Міст YSF16385'],[2559,'Emergency Ukraine','TS1. Для надзвичайних ситуацій'],[25501,'Київ','Міська група'],[25507,'Закарпатська обл.','Регіональна група'],[25509,'Івано-Франківська обл.','Регіональна група'],[25510,'Київська обл.','Регіональна група'],[25599,'Emergency Захід','Закарпаття, Львівщина, Івано-Франківщина'],[255997,'Parrot','Приватний виклик: папуга повторює тебе. Єдиний у мережі, хто завжди слухає']];
 // назва, від, до, FT8, коли, опис
 const BANDS=[['160 м',1.81,2,1.84,'ніч','Регіональний нічний зв\'язок. Антена розміром із совість сусіда.'],['80 м',3.5,3.8,3.573,'ніч','Надійний регіональний діапазон після заходу сонця.'],['40 м',7,7.2,7.074,'доба','Робоча конячка: вдень регіон, вночі DX.'],['30 м',10.1,10.15,10.136,'доба','Лише CW і вузькосмугова цифра, без голосу.'],['20 м',14,14.35,14.074,'день','Класичний DX-діапазон.'],['17 м',18.068,18.168,18.1,'день','Схожий на 20 м, але без штовханини.'],['15 м',21,21.45,21.074,'день','Дальні зв\'язки за високої сонячної активності.'],['12 м',24.89,24.99,24.915,'день','Вузький, оживає разом із сонцем.'],['10 м',28,29.7,28.074,'день','Або мертвий, або весь світ на 5 ватах.'],['6 м',50,52,50.313,'літо','«Магічний»: раптові відкриття через спорадичний Es.'],['2 м',144,146,144.174,'місцевий','Локальний УКХ, FM і цифрові репітери, APRS на 144.800.'],['70 см',430,440,null,'місцевий','Репітери та цифровий голос, зокрема DMR.']];
-const MODES=[['DMR','Цифровий голос: два часові слоти в одному каналі 12,5 кГц.','Мережеві та локальні розмовні групи','DMR-рація і зареєстрований DMR ID'],['D-STAR','Один із перших аматорських цифрових голосових стандартів, з маршрутизацією за позивним.','Рефлектори, голос разом із даними','Рація Icom або Kenwood з D-STAR, реєстрація'],['C4FM / Fusion','Система Yaesu на чотирирівневій FSK, уживається з аналоговим FM.','Wires-X, змішані репітери','Рація Yaesu System Fusion'],['APRS','Короткі пакети AX.25 через дигіпітери.','Позиція, погода, повідомлення. Увага: видає координати всім','Рація з APRS або програмний модем'],['FT8','8-FSK у точних 15-секундних циклах, чути під шумом.','DX малою потужністю','КХ-трансивер, WSJT-X, точний годинник'],['JS8Call','Хвильова форма FT8, але з вільним текстом і ретрансляцією.','Чат і повідомлення без інтернету','КХ-трансивер і JS8Call'],['Winlink','Електронна пошта через радіо та шлюзові станції.','Аварійний і морський зв\'язок','Радіо, модем (VARA, Pactor, packet), Winlink Express']];
+const MODES=[['DMR','Цифровий голос: два часові слоти в одному каналі 12,5 кГц.','Мережеві та локальні розмовні групи','DMR-рація і зареєстрований DMR ID'],['D-STAR','Один із перших аматорських цифрових голосових стандартів, з маршрутизацією за позивним.','Рефлектори, голос разом із даними','Рація Icom або Kenwood з D-STAR, реєстрація'],['C4FM / Fusion','Система Yaesu на чотирирівневій FSK, уживається з аналоговим FM.','Wires-X, змішані репітери','Рація Yaesu System Fusion'],['APRS','Короткі пакети AX.25 через дигіпітери.','Позиція, погода, повідомлення. Увага: видає координати всім','Рація з APRS або програмний модем'],['FT8','8-FSK у точних 15-секундних циклах, чути під шумом.','DX малою потужністю','КХ-трансивер, WSJT-X, точний годинник'],['JS8Call','Хвильова форма FT8, але з вільним текстом і ретрансляцією.','Чат і повідомлення без інтернету','КХ-трансивер і JS8Call'],['M17','Відкритий цифровий голос і дані: 4FSK та вокодер Codec2 без закритих ліцензій.','Експериментальні репітери й саморобні рації','Рація або hotspot із прошивкою M17'],['Winlink','Електронна пошта через радіо та шлюзові станції.','Аварійний і морський зв\'язок','Радіо, модем (VARA, Pactor, packet), Winlink Express']];
 const PLACES={'Чорнобиль':[51.27,30.22],'Київ':[50.45,30.52],'Славутич':[51.52,30.74],'Чернігів':[51.5,31.29],'Житомир':[50.25,28.66],'Львів':[49.84,24.03],'Ужгород':[48.62,22.29],'Одеса':[46.48,30.72],'Дніпро':[48.46,35.05],'Харків':[49.99,36.23],'Суми':[50.91,34.8],'Краматорськ':[48.74,37.58]};
 const ST={on:'за базою працює',unk:'статус невідомий',off:'вимкнено'};
-const STATUS={ACTIVE:'on',OFF_AIR:'off'},LABEL={DSTAR:'D-STAR',D_STAR:'D-STAR',C4FM:'Fusion',FUSION:'Fusion',YSF:'Fusion'};
+// Ті самі синоніми, що в RadioMode.parse і RepeaterStatus.parse в Android (domain/Models.kt).
+const STATUS={ACTIVE:'on',ON:'on',ONAIR:'on',OPERATIONAL:'on',OFFAIR:'off',OFF:'off',INACTIVE:'off',DOWN:'off',SUSPENDED:'off'};
+const LABEL={NFM:'FM',ANALOG:'FM',DSTAR:'D-STAR',C4FM:'Fusion',YSF:'Fusion',FUSION:'Fusion',SYSTEMFUSION:'Fusion',C4FMSYSTEMFUSION:'Fusion'};
+const code=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 
 // ---------- Дрібниці ----------
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
@@ -156,7 +159,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('hd-'+k))??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem('hd-'+k,JSON.stringify(v))}catch{}};
 const S={place:get('place',{n:'Чорнобиль',p:PLACES['Чорнобиль']}),unit:get('unit','km'),look:get('look','dark'),fav:new Set(get('fav',[]))};
-let mode='Усі',site=null,prop=get('prop',SNAP),view='clock';
+const okProp=p=>p&&[p.sfi,p.kp,p.a].every(Number.isFinite)&&!isNaN(Date.parse(p.at))?p:SNAP;
+let mode='Усі',site=null,prop=okProp(get('prop',SNAP)),view='clock';
 const framed=(()=>{try{return self.top!==self}catch{return true}})();
 const fq=n=>n.toFixed(4).replace(/0$/,'');
 const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -178,7 +182,7 @@ function unGrid(s){s=s.toUpperCase();if(!/^[A-R]{2}\d\d([A-X]{2})?$/.test(s))ret
 function sun(now,[lat,lon]){const l=new Date(now),noonUTC=Date.UTC(l.getFullYear(),l.getMonth(),l.getDate(),12),n=noonUTC/864e5+2440587.5-2451545-lon/360;
   const M=(357.5291+.98560028*n)%360,C=1.9148*Math.sin(M*rad)+.02*Math.sin(2*M*rad),L=(M+C+282.9372)%360;
   const T=n+.0053*Math.sin(M*rad)-.0069*Math.sin(2*L*rad),D=Math.asin(Math.sin(L*rad)*Math.sin(23.44*rad));
-  const h=(Math.sin(-.833*rad)-Math.sin(lat*rad)*Math.sin(D))/(Math.cos(lat*rad)*Math.cos(D));if(Math.abs(h)>1)return null;
+  const h=(Math.sin(-.833*rad)-Math.sin(lat*rad)*Math.sin(D))/(Math.cos(lat*rad)*Math.cos(D));sun.night=h>1;if(Math.abs(h)>1)return null;
   const w=Math.acos(h)/rad/360,ms=t=>(t+2451545-2440587.5)*864e5;return{up:ms(T-w),dn:ms(T+w)}}
 
 // ---------- Годинник ----------
@@ -202,26 +206,26 @@ function tick(){if(document.hidden||view!='clock')return;
   $('date').textContent=d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'});
   $('placeBtn').textContent=[...new Set([S.place.n,grid(S.place.p)])].join(' · ');
   const len=s&&Math.round((s.dn-s.up)/6e4);
-  $('sun').innerHTML=(s?[['Схід',hm(s.up)],['Захід',hm(s.dn)],['День',`${len/60|0}:${pad(len%60)}`]]:[['Сонце','полярна доба']]).map(([a,b])=>`<div class="card"><span class="m">${a}</span><b class="num">${b}</b></div>`).join('');
-  const near=s&&Math.min(Math.abs(t-s.up),Math.abs(t-s.dn))<27e5,day=s&&t>s.up&&t<s.dn;
+  $('sun').innerHTML=(s?[['Схід',hm(s.up)],['Захід',hm(s.dn)],['День',`${len/60|0}:${pad(len%60)}`]]:[['Сонце',sun.night?'полярна ніч':'полярний день']]).map(([a,b])=>`<div class="card"><span class="m">${a}</span><b class="num">${b}</b></div>`).join('');
+  const near=s&&Math.min(Math.abs(t-s.up),Math.abs(t-s.dn))<27e5,day=s?t>s.up&&t<s.dn:!sun.night;
   $('hint').innerHTML=`<b>${near?'Сутінки: 80, 40, 30 м':day?'День: 20, 17, 15, 12, 10 м':'Ніч: 160, 80, 40, 30 м'}</b><p class="m">${near?'Сіра лінія, час ловити далекі станції.':'Правило великого пальця, іоносфера його не читала.'}</p>`}
 
 // ---------- Проходження ----------
 const kTxt=k=>k<4?['спокійно','var(--grn)']:k<5?['збурено','var(--amb)']:['магнітна буря','var(--red)'];
 function drawProp(){const w=new Date(prop.at),when=w.toLocaleString('uk-UA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}),[t,c]=kTxt(prop.kp);
-  const src=prop.live?'NOAA, виміряно '+when:'Знімок NOAA за '+when;
+  const old=Date.now()-w>432e5,src=(prop.live?'NOAA, виміряно ':'Знімок NOAA за ')+when+(old?'. Дані застаріли, свіжих ще немає':'');
   $('propMini').innerHTML=`<div class="row"><b>Проходження</b><span style="color:${c}">${t}</span></div><div class="num">SFI ${prop.sfi} · Kp ${prop.kp} · A ${prop.a}</div><span class="m">${src}</span>`;
   $('propBig').innerHTML=`<p class="m">${src}</p>`+[['Сонячний потік, SFI',prop.sfi,'var(--ink)','Більше означає кращі верхні діапазони (15, 12, 10 м).'],['Kp-індекс',prop.kp,c,'Зараз '+t+'. Від 0 до 9. До 4 спокійно, від 5 магнітна буря.'],['A-індекс',prop.a,'var(--ink)','Поточний добовий рівень збурень. Менше краще.']].map(([a,b,col,d])=>`<div class="card"><span class="m">${a}</span><div class="num" style="font-size:32px;font-weight:700;color:${col}">${esc(b)}</div><span class="m">${d}</span></div>`).join('')
   +(framed?'':'<button class="btn" id="re">Оновити</button>');if($('re'))$('re').onclick=load}
-async function load(){if(framed)return;try{const u='https://services.swpc.noaa.gov/products/',j=p=>fetch(u+p).then(r=>{if(!r.ok)throw 0;return r.json()});
-  const[f,k]=await Promise.all([j('summary/10cm-flux.json'),j('noaa-planetary-k-index.json')]),x=k.at(-1),n=[+f.at(-1).flux,+x.Kp,+x.a_running];
-  if(n.some(v=>!Number.isFinite(v)))throw 0;prop={sfi:n[0],kp:Math.round(n[1]*10)/10,a:n[2],at:x.time_tag+'Z',live:true};put('prop',prop)}catch{}drawProp()}
+async function load(){if(framed)return;try{const u='https://services.swpc.noaa.gov/products/',j=p=>fetch(u+p,{signal:AbortSignal.timeout?.(1e4)}).then(r=>{if(!r.ok)throw 0;return r.json()});
+  const[f,k]=await Promise.all([j('summary/10cm-flux.json'),j('noaa-planetary-k-index.json')]),x=k.at(-1),y=[].concat(f).at(-1),n=[+(y.flux??y.Flux),+x.Kp,+x.a_running];
+  if(n.some(v=>!Number.isFinite(v)))throw 0;if(!prop.live||Date.parse(x.time_tag+'Z')>=Date.parse(prop.at))prop={sfi:n[0],kp:Math.round(n[1]*10)/10,a:n[2],at:x.time_tag+'Z',live:true};put('prop',prop)}catch{}drawProp()}
 
 // ---------- Репітери ----------
 const near=(p,max)=>Object.entries(PLACES).map(([n,q])=>[Math.hypot((p[0]-q[0])*111,(p[1]-q[1])*111*Math.cos(p[0]*rad)),n]).sort((a,b)=>a[0]-b[0]).find(a=>a[0]<max)?.[1];
 async function catalog(){try{const c=await fetch('catalog.json').then(r=>{if(!r.ok)throw 0;return r.json()});
-  R=c.repeaters.filter(r=>[r.rxMHz,r.lat,r.lon].every(Number.isFinite)).map(r=>{const p=[r.lat,r.lon],m=String(r.mode||'?').toUpperCase(),city=near(p,30)||String(r.name||'Без назви');
-    return{key:String(r.id),f:r.rxMHz,off:Number.isFinite(r.txMHz)?Math.round((r.txMHz-r.rxMHz)*1e4)/1e4:null,tone:r.tone??r.ctcss??null,cc:r.colorCode??null,ts:r.timeslot??null,tg:r.talkgroups?.join(', ')||null,p,site:city,loc:city,call:r.callsign||'',modes:[LABEL[m]||m],st:STATUS[r.status]||'unk',note:'Джерело: '+r.source}});
+  const ids=new Set();R=c.repeaters.filter(r=>r.source&&[r.rxMHz,r.lat,r.lon].every(Number.isFinite)&&!ids.has(r.id)&&ids.add(r.id)).map(r=>{const p=[r.lat,r.lon],m=code(r.mode),city=near(p,30)||String(r.name||'Без назви');
+    return{key:String(r.id),f:r.rxMHz,off:Number.isFinite(r.txMHz)?Math.round((r.txMHz-r.rxMHz)*1e4)/1e4:null,tone:r.ctcssHz?r.ctcssHz+' Гц':null,cc:r.colorCode??null,ts:r.timeslot??null,tg:r.talkgroups?.join(', ')||null,p,site:city,loc:city,call:r.callsign||'',modes:[LABEL[m]||String(r.mode||'?')],st:STATUS[code(r.status)]||'unk',note:'Джерело: '+r.source}});
   catalogDate=c.updated||''}catch{$('repFail').hidden=false}lists()}
 const COMMON=['FM','DMR','D-STAR','Fusion'],FM=['Усі','★',...COMMON,'Інші'];
 const pass=r=>mode=='Усі'||(mode=='★'?S.fav.has(r.key):mode=='Інші'?r.modes.some(m=>!COMMON.includes(m)):r.modes.includes(mode));
@@ -251,7 +255,7 @@ function setPlace(n,p){S.place={n,p};put('place',S.place);$('locMsg').textConten
 $('place').onchange=e=>PLACES[e.target.value]&&setPlace(e.target.value,PLACES[e.target.value]);
 $('loc').oninput=e=>{const v=e.target.value.trim(),p=unGrid(v);if(p)setPlace(v.toUpperCase(),p);else $('locMsg').textContent=v.length>5?'Не схоже на локатор. Приклад: KO50FK':''};
 $('gpsWrap').hidden=framed||!navigator.geolocation;
-$('gps').onclick=()=>{$('locMsg').textContent='Шукаю супутники…';navigator.geolocation.getCurrentPosition(g=>setPlace('Моє місце',[g.coords.latitude,g.coords.longitude]),()=>$('locMsg').textContent='GPS не дозволено або недоступний. Обери місто чи введи локатор.',{timeout:15e3})};
+$('gps').onclick=()=>{const was=S.place;$('locMsg').textContent='Шукаю супутники…';navigator.geolocation.getCurrentPosition(g=>S.place==was&&setPlace('Моє місце',[g.coords.latitude,g.coords.longitude]),()=>$('locMsg').textContent='GPS не дозволено або недоступний. Обери місто чи введи локатор.',{timeout:15e3})};
 $('q').oninput=drawRep;$('qt').oninput=drawDmr;
 const net=()=>{$('net').textContent=navigator.onLine?'● онлайн':'● офлайн';$('net').style.color=navigator.onLine?'var(--grn)':'var(--red)'};
 addEventListener('online',()=>{net();load()});addEventListener('offline',net);
@@ -264,7 +268,7 @@ function route(){const h=location.hash.slice(1),n=VIEWS.includes(h)?h:'clock';po
   scrollTo(0,pos[n]||0);minute='';tick()}
 const pick=g=>{site=site==g.dataset.site?null:g.dataset.site;drawMap()};
 addEventListener('click',e=>{const t=e.target,x=s=>t.closest(s);let b;
-  if(b=x('[data-fav]')){e.preventDefault();const k=b.dataset.fav;S.fav.has(k)?S.fav.delete(k):S.fav.add(k);put('fav',[...S.fav]);const f=S.fav.has(k);document.querySelectorAll('[data-fav]').forEach(o=>{if(o.dataset.fav==k){o.textContent=f?'★':'☆';o.setAttribute('aria-pressed',f)}})}
+  if(b=x('[data-fav]')){e.preventDefault();const k=b.dataset.fav;S.fav=new Set(get('fav',[...S.fav]));S.fav.has(k)?S.fav.delete(k):S.fav.add(k);put('fav',[...S.fav]);const f=S.fav.has(k);document.querySelectorAll('[data-fav]').forEach(o=>{if(o.dataset.fav==k){o.textContent=f?'★':'☆';o.setAttribute('aria-pressed',f)}})}
   else if(b=x('[data-go]')){if(location.hash.slice(1)==b.dataset.go)scrollTo(0,0);else location.hash=b.dataset.go}
   else if(b=x('[data-mode]')){mode=b.dataset.mode;lists()}
   else if(b=x('[data-site]'))pick(b);

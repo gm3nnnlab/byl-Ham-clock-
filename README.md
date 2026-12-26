@@ -54,7 +54,8 @@ those stores and also update only from the same store.
 
 `web/` is a Ukrainian-language web app for iPhone: UTC dial with day and night and the FT8 cycle, sun times, map,
 repeaters, DMR, bands, digital modes and NOAA propagation. Open https://gm3nnnlab.github.io/byl-Ham-clock-/app/ in
-Safari, then Share > Add to Home Screen. It uses the same `catalog.json` as the Android app, works offline after the
+Safari, then Share > Add to Home Screen. Its repeaters come from the same `catalog.json` as
+the Android app (talkgroups, bands and modes are its own Ukrainian texts). It works offline after the
 first visit, and keeps the chosen place and GPS position on the phone. Weather, the Zone, FPV and radiation screens are
 Android only.
 
