@@ -1,0 +1,70 @@
+name: Publish web app
+
+# Publishes the iPhone web app (web/) on GitHub Pages at https://<owner>.github.io/<repository>/app/.
+# A Pages deployment replaces the whole site, so once "Publish F-Droid repository" has ever succeeded, is queued or
+# is running, this workflow does not deploy: it starts that one, which publishes both together (see its own result).
+# The concurrency group is separate on purpose: in a shared group a web run could push out a waiting F-Droid run.
+# Needs Settings > Pages > Source: GitHub Actions, once.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "app/src/main/assets/catalog.json"
+      - "tools/web_site.sh"
+      - ".github/workflows/web-app.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: web-app
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}app/
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check whether the F-Droid repository is or will be online
+        id: fdroid
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(curl -sS -L -o /dev/null -w '%{http_code}' --retry 3 "https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/fdroid/repo/index-v1.json")
+          runs=$(gh run list --workflow fdroid-repo.yml --limit 200 --json status,conclusion --jq '[.[] | select(.conclusion == "success" or .status != "completed")] | length')
+          echo "F-Droid index: HTTP $code; successful or active runs: $runs"
+          if [ "$code" = 200 ] || [ "$runs" -gt 0 ]; then
+            echo "online=true" >> "$GITHUB_OUTPUT"
+          elif [ "$code" = 404 ]; then
+            echo "online=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Cannot tell whether the F-Droid repository is online (HTTP $code). Not deploying, to avoid deleting it."
+            exit 1
+          fi
+      - name: Publish together with the F-Droid repository
+        if: steps.fdroid.outputs.online == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run fdroid-repo.yml --ref main
+      - name: Build the site
+        if: steps.fdroid.outputs.online == 'false'
+        run: |
+          tools/web_site.sh site
+          echo '<!doctype html><meta charset="utf-8"><title>Chornobyl HamDash</title><meta http-equiv="refresh" content="0;url=app/"><a href="app/">Chornobyl HamDash</a>' > site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.fdroid.outputs.online == 'false'
+        with:
+          path: site
+      - name: Publish on GitHub Pages
+        if: steps.fdroid.outputs.online == 'false'
+        id: deploy
+        uses: actions/deploy-pages@v4

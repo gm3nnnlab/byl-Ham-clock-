@@ -108,7 +108,7 @@ jobs:
           mkdir -p site/fdroid
           cp -r work/repo site/fdroid/repo
           sed -e "s|__SITE__|$SITE|g" -e "s|__SOURCE__|$SOURCE|g" fdroid/binary-repo/index.html > site/index.html
-          touch site/.nojekyll
+          tools/web_site.sh site
           du -sh site
       - uses: actions/upload-pages-artifact@v3
         with:
