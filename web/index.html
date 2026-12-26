@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chornobyl HamDash</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HamDash">
+<meta name="theme-color" content="#0a0f0a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:dark;--bg:#0a0f0a;--card:#131a12;--line:#2e3b2c;--ink:#e3f5e6;--mut:#9db5a1;--grn:#39ff88;--amb:#ffc24b;--cyn:#4de7ff;--red:#ff7a7a;--night:#1a2a3c;--day:#ffc24b;--on:#00120a}
+:root[data-look=light]{color-scheme:light;--bg:#f4f7f3;--card:#fff;--line:#cbd6c9;--ink:#10160f;--mut:#51634f;--grn:#0f7440;--amb:#8f5b00;--cyn:#006b80;--red:#b3261e;--night:#b9c8d8;--day:#f2a81d;--on:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 96px)}
+[hidden]{display:none!important}
+h1{font-size:28px;line-height:1.1;margin:0 0 4px}h2{font-size:18px;margin:24px 0 8px}p{margin:6px 0}
+.m{color:var(--mut);font-size:14px}.num{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyn);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:6px 16px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.chips [aria-pressed=true]{background:var(--grn);color:var(--on);border-color:var(--grn);font-weight:600}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.fld{width:100%;min-height:44px;font-size:16px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+a{color:var(--cyn)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<section id="v-clock">
+<style>
+#dial{display:block;width:min(100%,400px);margin:4px auto}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g3 .card{margin:0;padding:10px;text-align:center}.g3 b{display:block;font-size:20px}
+</style>
+<div class="row"><h1>HamDash</h1><span id="net" class="m"></span></div>
+<div class="row m"><span id="date"></span><button class="btn" data-go="setup" id="placeBtn"></button></div>
+<svg id="dial" viewBox="0 0 340 340" role="img" aria-label="Добовий циферблат UTC"></svg>
+<div class="g3" id="sun"></div>
+<div class="card" id="ft8"></div>
+<div class="card" id="hint"></div>
+<button class="card" data-go="prop" id="propMini" style="width:100%;text-align:left"></button>
+</section>
+
+<section id="v-map" hidden>
+<style>
+#ua{display:block;width:calc(100% + 32px);margin:8px -16px}
+#ua path{fill:var(--card);stroke:var(--mut);stroke-width:2}
+#ua g.s{cursor:pointer}#ua text{text-anchor:middle;dominant-baseline:central;font-weight:700;pointer-events:none}
+</style>
+<h1>Карта</h1><p class="m">Число: скільки репітерів у місці. Торкнись, щоб побачити їх.</p>
+<div class="chips" data-chips></div>
+<svg id="ua" viewBox="0 0 1000 680" role="group" aria-label="Карта репітерів України"></svg>
+<div id="mapList"></div>
+</section>
+
+<section id="v-rep" hidden>
+<style>
+.rep{border-left:0}.rep summary{list-style:none;cursor:pointer}.rep summary::-webkit-details-marker{display:none}
+.f{font-size:22px;font-weight:700;color:var(--grn)}.rep dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:10px 0 4px}.rep dt{color:var(--mut)}.rep dd{margin:0;text-align:right}
+.star{width:44px;height:44px;border:0;background:none;font-size:24px;color:var(--amb)}
+.st-on{color:var(--grn)}.st-off{color:var(--red)}.st-test{color:var(--amb)}.st-unk{color:var(--mut)}
+.warn{border-color:var(--red)}
+</style>
+<h1>Репітери</h1>
+<p class="m">Запис у списку не доводить, що репітер в ефірі. На передачу лише там, де дозволяють ліцензія та чинні обмеження.</p><p class="card warn" id="repFail" hidden>Каталог не завантажився. Перевір мережу й відкрий застосунок ще раз.</p>
+<input class="fld" id="q" type="search" placeholder="Місто, позивний або частота" aria-label="Пошук репітера" autocomplete="off">
+<div class="chips" data-chips></div>
+<p class="m" id="repN"></p><div id="repList"></div>
+</section>
+
+<section id="v-dmr" hidden>
+<h1>DMR</h1><p class="m">Розмовні групи BrandMeister, корисні в Україні.</p>
+<input class="fld" id="qt" type="search" placeholder="Номер або назва групи" aria-label="Пошук групи" autocomplete="off">
+<div id="tgList"></div><h2>DMR-репітери</h2><div id="dmrList"></div>
+</section>
+
+<section id="v-more" hidden>
+<style>.nav button{display:flex;width:100%;min-height:56px;align-items:center;justify-content:space-between;text-align:left}</style>
+<h1>Ще</h1><div class="nav">
+<button class="card" data-go="bands">Діапазони <span>›</span></button>
+<button class="card" data-go="modes">Цифрові режими <span>›</span></button>
+<button class="card" data-go="prop">Проходження <span>›</span></button>
+<button class="card" data-go="setup">Налаштування <span>›</span></button>
+<button class="card" data-go="about">Про застосунок і джерела <span>›</span></button></div>
+</section>
+
+<section id="v-bands" hidden><button class="btn" data-go="more">‹ Ще</button><h1 style="margin-top:12px">Діапазони</h1>
+<p class="m">Межі за планом IARU, Регіон 1 (Європа). Перед роботою звіряй із чинним українським регламентом.</p><div id="bandList"></div></section>
+
+<section id="v-modes" hidden><button class="btn" data-go="more">‹ Ще</button><h1 style="margin-top:12px">Цифрові режими</h1><div id="modeList"></div></section>
+
+<section id="v-prop" hidden><button class="btn" data-go="more">‹ Ще</button><h1 style="margin-top:12px">Проходження</h1><div id="propBig"></div></section>
+
+<section id="v-setup" hidden><button class="btn" data-go="more">‹ Ще</button><h1 style="margin-top:12px">Налаштування</h1>
+<h2>Моє місце</h2><p class="m">Для сонця, відстаней та азимутів. Нікуди не надсилається.</p>
+<select class="fld" id="place" aria-label="Місто"></select>
+<p><input class="fld" id="loc" placeholder="або QTH-локатор, напр. KO50FK" aria-label="QTH-локатор" autocapitalize="characters" autocomplete="off" maxlength="6"></p>
+<p id="gpsWrap"><button class="btn" id="gps">Визначити за GPS</button></p><p class="m" id="locMsg" role="status"></p>
+<h2>Відстань</h2><div class="chips" id="unit"><button data-v="km">км</button><button data-v="mi">милі</button></div>
+<h2>Тема</h2><div class="chips" id="look"><button data-v="dark">Темна</button><button data-v="light">Світла</button></div>
+</section>
+
+<section id="v-about" hidden><button class="btn" data-go="more">‹ Ще</button><h1 style="margin-top:12px">Про застосунок</h1>
+<p>Chornobyl HamDash показує публічні радіоаматорські дані. Це не навігатор і не військовий застосунок: жодних закритих систем і жодного стеження.</p>
+<h2>Джерела</h2>
+<p>Репітери: <a href="https://hearham.com">HearHam.live</a> і <a href="https://brandmeister.network">BrandMeister</a>, той самий каталог, що й в Android. Джерело та дата є на кожній картці.</p>
+<p>DMR-групи: <a href="https://wiki.brandmeister.network/index.php/Ukraine">BrandMeister Wiki</a> і відкриті списки груп репітерів, перевірено 26.12.2026.</p>
+<p>Проходження: <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.</p>
+<p>Схід і захід сонця рахує сам телефон, без мережі. GPS нікуди не надсилається.</p>
+<p>Код: <a href="https://github.com/gm3nnnlab/byl-Ham-clock-">GitHub</a>, GPL-3.0-or-later. Автор: Євген «CUBE» Гончар.</p></section>
+</main>
+
+<style>
+#tabs{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(env(safe-area-inset-bottom,0px) + 4px);z-index:5}
+#tabs button{flex:1;max-width:140px;min-height:52px;border:0;background:none;color:var(--mut);font-size:13px;padding:2px 0}
+#tabs svg{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current=page]{color:var(--grn);font-weight:600}
+</style>
+<nav id="tabs" aria-label="Розділи">
+<button data-go="clock"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Годинник</button>
+<button data-go="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Карта</button>
+<button data-go="rep"><svg viewBox="0 0 24 24"><path d="M12 10v11M8 21h8M8 13a5 5 0 1 1 8 0M5 16a9 9 0 1 1 14 0"/></svg>Репітери</button>
+<button data-go="dmr"><svg viewBox="0 0 24 24"><path d="M8 7V2M6 7h12v14H6zM9 11h6M9 15h.01M12 15h.01M15 15h.01"/></svg>DMR</button>
+<button data-go="more"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg>Ще</button>
+</nav>
+
+<script>
+{
+// ---------- Дані ----------
+const LAND='M877,454L875,455L856,453L853,454L841,455L831,467L824,467L815,471L809,474L801,483L796,479L789,479L782,482L774,487L769,488L760,487L750,490L727,509L720,522L717,525L713,528L709,530L707,530L718,520L721,517L721,514L722,510L718,504L709,518L704,520L698,524L698,532L698,539L701,548L706,559L703,559L695,554L695,546L689,540L681,540L677,541L672,533L665,530L659,531L654,530L642,522L635,521L634,527L631,531L626,532L622,534L614,528L610,525L596,529L589,528L572,532L564,528L548,518L542,516L537,516L535,513L538,512L542,511L546,510L547,508L547,505L539,503L531,502L526,499L523,495L531,495L540,498L553,499L566,502L569,498L576,493L577,491L565,495L553,492L549,489L545,483L543,478L544,472L543,462L539,453L538,449L533,444L538,454L539,461L542,467L541,483L540,488L535,490L528,489L521,487L523,478L520,481L514,490L510,491L500,490L482,496L481,502L478,510L476,515L475,518L467,530L466,531L452,548L450,550L440,554L435,557L430,559L423,557L420,559L419,562L419,569L422,573L425,588L424,594L421,590L417,586L408,582L399,584L388,590L381,592L377,591L375,591L374,593L374,594L376,595L375,596L374,596L358,592L350,588L345,580L348,578L350,576L359,576L360,575L360,573L361,571L361,567L360,564L363,558L369,554L372,549L373,543L379,540L384,534L385,528L387,525L384,516L383,510L383,505L384,503L389,500L395,498L397,498L397,499L398,509L399,509L400,508L403,502L405,504L408,505L410,503L411,503L413,505L416,507L419,508L422,506L424,504L427,505L431,511L433,510L444,509L446,507L447,506L436,497L436,490L437,482L436,478L433,474L425,470L418,466L417,464L417,461L417,457L414,454L414,451L415,446L416,442L415,440L414,438L411,438L407,435L404,431L397,426L395,425L394,423L393,419L395,415L397,409L398,403L398,400L397,391L393,385L392,384L389,386L385,387L383,386L380,382L375,373L365,371L362,370L358,375L357,373L356,370L354,369L352,371L351,369L352,365L349,363L342,363L338,362L338,358L336,357L332,356L328,353L324,349L318,346L311,345L310,345L309,344L305,347L302,349L298,347L292,352L281,353L275,352L272,351L261,359L260,361L258,362L251,364L243,366L242,373L240,377L236,383L222,385L210,388L199,389L183,396L178,402L173,404L168,404L165,401L155,392L151,388L146,386L141,387L136,389L130,390L124,386L123,387L121,387L105,384L104,383L103,383L101,382L89,383L78,375L75,375L72,378L70,382L63,385L61,386L60,385L59,382L60,380L59,377L56,375L55,373L51,374L50,374L50,374L45,371L42,366L37,363L33,362L31,359L30,356L29,353L28,353L28,350L27,349L26,349L21,350L22,337L30,327L32,322L35,312L37,307L40,303L42,299L43,296L45,295L51,299L57,300L59,299L59,297L59,295L55,291L52,288L52,286L53,282L53,278L53,273L49,262L49,258L52,252L62,239L65,234L69,228L81,214L89,205L94,201L102,193L105,188L119,186L121,182L123,178L125,176L126,168L123,159L121,156L119,154L120,152L122,152L124,151L126,149L126,147L120,141L117,137L113,125L105,114L103,110L102,106L104,103L102,98L99,92L100,91L100,84L102,83L105,82L109,82L113,83L118,86L119,86L127,80L136,70L138,65L140,62L147,61L153,60L157,60L167,59L172,58L177,57L188,56L205,57L216,57L223,58L241,63L248,64L251,67L257,68L268,70L278,72L284,71L288,72L295,84L296,85L299,86L304,84L312,85L317,87L316,94L318,95L320,95L322,91L324,87L326,86L334,89L338,88L341,85L343,84L349,87L356,88L362,88L365,90L368,97L370,99L372,99L376,93L379,90L383,88L386,87L387,85L390,83L392,83L394,84L396,87L399,94L403,101L405,104L412,101L416,99L424,99L435,97L443,95L448,95L452,98L456,102L458,109L464,113L469,114L471,109L473,106L473,102L472,96L470,91L468,85L471,78L474,70L475,67L480,60L485,55L492,47L497,44L502,45L505,46L512,42L524,41L534,42L535,42L540,45L545,47L549,47L553,46L558,44L561,41L566,27L567,25L569,24L573,24L581,26L589,29L594,28L607,21L615,20L624,22L632,22L639,21L643,23L649,29L654,37L659,52L674,70L674,73L673,75L665,77L659,78L659,81L661,84L664,89L664,95L664,101L665,105L667,107L668,110L665,113L664,114L665,115L679,116L686,119L691,122L693,122L699,120L705,119L709,119L711,121L712,126L714,131L717,132L720,132L723,132L724,134L722,137L723,140L724,144L726,153L728,156L729,159L729,163L728,166L727,169L728,175L732,182L735,183L737,189L742,191L748,186L753,183L760,185L765,186L769,189L772,194L775,197L779,195L786,197L789,200L792,202L796,199L800,196L812,192L819,191L822,190L826,187L831,185L835,186L839,191L843,196L845,202L850,211L863,223L868,226L872,226L873,225L874,224L875,218L877,216L879,215L890,223L895,224L900,224L907,229L914,234L920,235L925,233L928,232L930,234L932,238L935,241L938,242L943,242L952,249L960,255L965,256L970,254L974,253L976,255L977,257L975,261L975,267L979,272L979,277L978,281L976,285L971,291L966,297L959,299L955,301L956,305L959,309L965,312L971,314L972,316L971,317L967,318L961,317L959,319L956,323L955,329L953,335L960,336L963,339L964,343L966,349L966,353L964,356L964,358L965,359L968,360L970,361L970,363L966,369L962,379L960,385L960,391L958,394L954,395L940,395L927,395L922,394L914,394L909,395L904,405L900,409L893,412L885,413L881,417L879,423L879,429L879,432L877,434L876,436L877,438L878,438L881,439L881,441L880,442L877,444L876,447L877,450ZM547,522L554,526L547,525L530,522L523,518L521,515L520,510L524,515L527,517ZM631,531L634,527L635,521L642,522L654,530L659,531L665,530L672,533L677,541L681,540L689,540L695,546L695,554L703,559L706,559L707,561L720,580L726,587L730,590L736,591L746,585L750,584L760,586L763,582L768,580L775,580L782,581L790,584L787,591L783,597L782,602L780,609L771,612L762,612L752,614L749,611L746,609L742,606L736,605L731,607L725,616L714,622L711,629L700,627L691,629L678,635L668,649L657,657L648,660L640,659L634,657L623,648L624,644L626,643L628,638L632,621L632,615L629,607L620,600L614,601L609,599L595,588L587,587L579,589L576,588L573,584L590,569L607,557L614,556L624,551L635,542L633,536Z';
+const PX=[53.223, -1156.845],PY=[-3050.388, 3302.894];
+// Репітери приходять із catalog.json, спільного з Android-застосунком (app/src/main/assets/catalog.json).
+let R=[],catalogDate='';
+const SNAP={sfi:96,kp:3,a:15,at:'2026-12-25T12:00:00Z',live:false};
+const TG=[[9,'Локальна','Не виходить за межі репітера'],[91,'Worldwide','Всесвітня група'],[92,'Europe','Загальноєвропейська група'],[255,'Україна','Головна національна група, TS1. Міст D-STAR DCS002U'],[2555,'Ukraine-DIGI','TS2. Міст DMR, D-STAR, YSF і Wires-X'],[2556,'EchoLink Ukraine','TS1. Міст YSF16385'],[2559,'Emergency Ukraine','TS1. Для надзвичайних ситуацій'],[25501,'Київ','Міська група'],[25507,'Закарпатська обл.','Регіональна група'],[25509,'Івано-Франківська обл.','Регіональна група'],[25510,'Київська обл.','Регіональна група'],[25599,'Emergency Захід','Закарпаття, Львівщина, Івано-Франківщина'],[255997,'Parrot','Приватний виклик: папуга повторює тебе. Єдиний у мережі, хто завжди слухає']];
+// назва, від, до, FT8, коли, опис
+const BANDS=[['160 м',1.81,2,1.84,'ніч','Регіональний нічний зв\'язок. Антена розміром із совість сусіда.'],['80 м',3.5,3.8,3.573,'ніч','Надійний регіональний діапазон після заходу сонця.'],['40 м',7,7.2,7.074,'доба','Робоча конячка: вдень регіон, вночі DX.'],['30 м',10.1,10.15,10.136,'доба','Лише CW і вузькосмугова цифра, без голосу.'],['20 м',14,14.35,14.074,'день','Класичний DX-діапазон.'],['17 м',18.068,18.168,18.1,'день','Схожий на 20 м, але без штовханини.'],['15 м',21,21.45,21.074,'день','Дальні зв\'язки за високої сонячної активності.'],['12 м',24.89,24.99,24.915,'день','Вузький, оживає разом із сонцем.'],['10 м',28,29.7,28.074,'день','Або мертвий, або весь світ на 5 ватах.'],['6 м',50,52,50.313,'літо','«Магічний»: раптові відкриття через спорадичний Es.'],['2 м',144,146,144.174,'місцевий','Локальний УКХ, FM і цифрові репітери, APRS на 144.800.'],['70 см',430,440,null,'місцевий','Репітери та цифровий голос, зокрема DMR.']];
+const MODES=[['DMR','Цифровий голос: два часові слоти в одному каналі 12,5 кГц.','Мережеві та локальні розмовні групи','DMR-рація і зареєстрований DMR ID'],['D-STAR','Один із перших аматорських цифрових голосових стандартів, з маршрутизацією за позивним.','Рефлектори, голос разом із даними','Рація Icom або Kenwood з D-STAR, реєстрація'],['C4FM / Fusion','Система Yaesu на чотирирівневій FSK, уживається з аналоговим FM.','Wires-X, змішані репітери','Рація Yaesu System Fusion'],['APRS','Короткі пакети AX.25 через дигіпітери.','Позиція, погода, повідомлення. Увага: видає координати всім','Рація з APRS або програмний модем'],['FT8','8-FSK у точних 15-секундних циклах, чути під шумом.','DX малою потужністю','КХ-трансивер, WSJT-X, точний годинник'],['JS8Call','Хвильова форма FT8, але з вільним текстом і ретрансляцією.','Чат і повідомлення без інтернету','КХ-трансивер і JS8Call'],['Winlink','Електронна пошта через радіо та шлюзові станції.','Аварійний і морський зв\'язок','Радіо, модем (VARA, Pactor, packet), Winlink Express']];
+const PLACES={'Чорнобиль':[51.27,30.22],'Київ':[50.45,30.52],'Славутич':[51.52,30.74],'Чернігів':[51.5,31.29],'Житомир':[50.25,28.66],'Львів':[49.84,24.03],'Ужгород':[48.62,22.29],'Одеса':[46.48,30.72],'Дніпро':[48.46,35.05],'Харків':[49.99,36.23],'Суми':[50.91,34.8],'Краматорськ':[48.74,37.58]};
+const ST={on:'за базою працює',unk:'статус невідомий',off:'вимкнено'};
+const STATUS={ACTIVE:'on',OFF_AIR:'off'},LABEL={DSTAR:'D-STAR',D_STAR:'D-STAR',C4FM:'Fusion',FUSION:'Fusion',YSF:'Fusion'};
+
+// ---------- Дрібниці ----------
+const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('hd-'+k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem('hd-'+k,JSON.stringify(v))}catch{}};
+const S={place:get('place',{n:'Чорнобиль',p:PLACES['Чорнобиль']}),unit:get('unit','km'),look:get('look','dark'),fav:new Set(get('fav',[]))};
+let mode='Усі',site=null,prop=get('prop',SNAP),view='clock';
+const framed=(()=>{try{return self.top!==self}catch{return true}})();
+const fq=n=>n.toFixed(4).replace(/0$/,'');
+const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const rad=Math.PI/180;
+
+// ---------- Геометрія ----------
+// Обернена проєкція карти: x лінійний за довготою, y за Меркатором.
+const merc=a=>Math.log(Math.tan((45+a/2)*rad));
+const xy=([a,o])=>[PX[0]*o+PX[1],PY[0]*merc(a)+PY[1]];
+const ll=([x,y])=>[(2*Math.atan(Math.exp((y-PY[1])/PY[0]))-Math.PI/2)/rad,(x-PX[1])/PX[0]];
+function dist(b){const [a1,o1]=S.place.p,[a2,o2]=b,p=a1*rad,q=a2*rad,d=(o2-o1)*rad;
+  const c=Math.acos(Math.min(1,Math.sin(p)*Math.sin(q)+Math.cos(p)*Math.cos(q)*Math.cos(d)))*6371;
+  const az=(Math.atan2(Math.sin(d)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(d))/rad+360)%360;return[c,az]}
+const far=c=>'≈ '+(S.unit=='mi'?Math.round(c/1.609)+' миль':Math.round(c)+' км');
+function grid([a,o]){o+=180;a+=90;const A='ABCDEFGHIJKLMNOPQRSTUVWX';return A[o/20|0]+A[a/10|0]+(o%20/2|0)+(a%10|0)+A[o%2*12|0]+A[a%1*24|0]}
+function unGrid(s){s=s.toUpperCase();if(!/^[A-R]{2}\d\d([A-X]{2})?$/.test(s))return;const n=i=>s.charCodeAt(i)-65,f=s.length>4;
+  return[n(1)*10-90+ +s[3]+(f?(n(5)+.5)/24:.5),n(0)*20-180+ +s[2]*2+(f?(n(4)+.5)/12:1)]}
+// Схід і захід: рівняння NOAA. Повертає мілісекунди UTC або null.
+function sun(now,[lat,lon]){const l=new Date(now),noonUTC=Date.UTC(l.getFullYear(),l.getMonth(),l.getDate(),12),n=noonUTC/864e5+2440587.5-2451545-lon/360;
+  const M=(357.5291+.98560028*n)%360,C=1.9148*Math.sin(M*rad)+.02*Math.sin(2*M*rad),L=(M+C+282.9372)%360;
+  const T=n+.0053*Math.sin(M*rad)-.0069*Math.sin(2*L*rad),D=Math.asin(Math.sin(L*rad)*Math.sin(23.44*rad));
+  const h=(Math.sin(-.833*rad)-Math.sin(lat*rad)*Math.sin(D))/(Math.cos(lat*rad)*Math.cos(D));if(Math.abs(h)>1)return null;
+  const w=Math.acos(h)/rad/360,ms=t=>(t+2451545-2440587.5)*864e5;return{up:ms(T-w),dn:ms(T+w)}}
+
+// ---------- Годинник ----------
+const at=(r,h)=>[170+r*Math.sin(h/24*2*Math.PI),170-r*Math.cos(h/24*2*Math.PI)].map(v=>v.toFixed(1));
+const arc=(r,a,b)=>{const s=(b-a+24)%24;return`M${at(r,a)}A${r} ${r} 0 ${s>12?1:0} 1 ${at(r,b)}`};
+const uh=ms=>{const d=new Date(ms);return d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600};
+let minute='';
+function tick(){if(document.hidden||view!='clock')return;
+  const t=Date.now(),d=new Date(t),s=sun(t,S.place.p),u=uh(t),sec=d.getUTCSeconds(),slot=sec/15|0;
+  let g=`<circle cx="170" cy="170" r="128" fill="none" stroke="var(--night)" stroke-width="26"/>`;
+  if(s)g+=`<path d="${arc(128,uh(s.up),uh(s.dn))}" fill="none" stroke="var(--day)" stroke-width="26"/>`;
+  for(let h=0;h<24;h++){const[a,b]=at(108,h),[c,e]=at(h%6?103:98,h);g+=`<path d="M${a} ${b}L${c} ${e}" stroke="var(--mut)" stroke-width="${h%6?1:2.5}"/>`;
+    if(h%6==0){const[x,y]=at(84,h);g+=`<text x="${x}" y="${y}" fill="var(--mut)" font-size="14" text-anchor="middle" dominant-baseline="central">${pad(h)}</text>`}}
+  for(let i=0;i<4;i++)g+=`<path d="${arc(157,i*6+.25,i*6+5.75)}" fill="none" stroke="${i==slot?'var(--cyn)':'var(--line)'}" stroke-width="6" stroke-linecap="round"/>`;
+  const[x1,y1]=at(110,u),[x2,y2]=at(146,u);
+  g+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--bg)" stroke-width="10" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--grn)" stroke-width="5" stroke-linecap="round"/>`;
+  g+=`<g text-anchor="middle" class="num"><text x="170" y="138" font-size="14" fill="var(--mut)">UTC</text><text x="170" y="176" font-size="42" font-weight="700" fill="var(--grn)">${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}</text><text x="170" y="198" font-size="18" fill="var(--grn)">:${pad(sec)}</text><text x="170" y="222" font-size="16" fill="var(--amb)">тут ${hm(t)}</text></g>`;
+  $('dial').innerHTML=g;
+  $('ft8').innerHTML=`<div class="row"><b>Цикл FT8</b><span class="num" style="color:var(--cyn)">${slot%2?'непарний':'парний'}, ще ${15-sec%15} с</span></div>`;
+  const k=d.toISOString().slice(0,16)+S.place.n;if(k==minute)return;minute=k;
+  $('date').textContent=d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'});
+  $('placeBtn').textContent=[...new Set([S.place.n,grid(S.place.p)])].join(' · ');
+  const len=s&&Math.round((s.dn-s.up)/6e4);
+  $('sun').innerHTML=(s?[['Схід',hm(s.up)],['Захід',hm(s.dn)],['День',`${len/60|0}:${pad(len%60)}`]]:[['Сонце','полярна доба']]).map(([a,b])=>`<div class="card"><span class="m">${a}</span><b class="num">${b}</b></div>`).join('');
+  const near=s&&Math.min(Math.abs(t-s.up),Math.abs(t-s.dn))<27e5,day=s&&t>s.up&&t<s.dn;
+  $('hint').innerHTML=`<b>${near?'Сутінки: 80, 40, 30 м':day?'День: 20, 17, 15, 12, 10 м':'Ніч: 160, 80, 40, 30 м'}</b><p class="m">${near?'Сіра лінія, час ловити далекі станції.':'Правило великого пальця, іоносфера його не читала.'}</p>`}
+
+// ---------- Проходження ----------
+const kTxt=k=>k<4?['спокійно','var(--grn)']:k<5?['збурено','var(--amb)']:['магнітна буря','var(--red)'];
+function drawProp(){const w=new Date(prop.at),when=w.toLocaleString('uk-UA',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}),[t,c]=kTxt(prop.kp);
+  const src=prop.live?'NOAA, виміряно '+when:'Знімок NOAA за '+when;
+  $('propMini').innerHTML=`<div class="row"><b>Проходження</b><span style="color:${c}">${t}</span></div><div class="num">SFI ${prop.sfi} · Kp ${prop.kp} · A ${prop.a}</div><span class="m">${src}</span>`;
+  $('propBig').innerHTML=`<p class="m">${src}</p>`+[['Сонячний потік, SFI',prop.sfi,'var(--ink)','Більше означає кращі верхні діапазони (15, 12, 10 м).'],['Kp-індекс',prop.kp,c,'Зараз '+t+'. Від 0 до 9. До 4 спокійно, від 5 магнітна буря.'],['A-індекс',prop.a,'var(--ink)','Поточний добовий рівень збурень. Менше краще.']].map(([a,b,col,d])=>`<div class="card"><span class="m">${a}</span><div class="num" style="font-size:32px;font-weight:700;color:${col}">${esc(b)}</div><span class="m">${d}</span></div>`).join('')
+  +(framed?'':'<button class="btn" id="re">Оновити</button>');if($('re'))$('re').onclick=load}
+async function load(){if(framed)return;try{const u='https://services.swpc.noaa.gov/products/',j=p=>fetch(u+p).then(r=>{if(!r.ok)throw 0;return r.json()});
+  const[f,k]=await Promise.all([j('summary/10cm-flux.json'),j('noaa-planetary-k-index.json')]),x=k.at(-1),n=[+f.at(-1).flux,+x.Kp,+x.a_running];
+  if(n.some(v=>!Number.isFinite(v)))throw 0;prop={sfi:n[0],kp:Math.round(n[1]*10)/10,a:n[2],at:x.time_tag+'Z',live:true};put('prop',prop)}catch{}drawProp()}
+
+// ---------- Репітери ----------
+const near=(p,max)=>Object.entries(PLACES).map(([n,q])=>[Math.hypot((p[0]-q[0])*111,(p[1]-q[1])*111*Math.cos(p[0]*rad)),n]).sort((a,b)=>a[0]-b[0]).find(a=>a[0]<max)?.[1];
+async function catalog(){try{const c=await fetch('catalog.json').then(r=>{if(!r.ok)throw 0;return r.json()});
+  R=c.repeaters.filter(r=>[r.rxMHz,r.lat,r.lon].every(Number.isFinite)).map(r=>{const p=[r.lat,r.lon],m=String(r.mode||'?').toUpperCase(),city=near(p,30)||String(r.name||'Без назви');
+    return{key:String(r.id),f:r.rxMHz,off:Number.isFinite(r.txMHz)?Math.round((r.txMHz-r.rxMHz)*1e4)/1e4:null,tone:r.tone??r.ctcss??null,cc:r.colorCode??null,ts:r.timeslot??null,tg:r.talkgroups?.join(', ')||null,p,site:city,loc:city,call:r.callsign||'',modes:[LABEL[m]||m],st:STATUS[r.status]||'unk',note:'Джерело: '+r.source}});
+  catalogDate=c.updated||''}catch{$('repFail').hidden=false}lists()}
+const COMMON=['FM','DMR','D-STAR','Fusion'],FM=['Усі','★',...COMMON,'Інші'];
+const pass=r=>mode=='Усі'||(mode=='★'?S.fav.has(r.key):mode=='Інші'?r.modes.some(m=>!COMMON.includes(m)):r.modes.includes(mode));
+const card=r=>{const[c,az]=dist(r.p),tx=r.off==null?'?':fq(r.f+r.off),fav=S.fav.has(r.key);
+  
+  return`<details class="card rep"><summary><div class="row"><div><span class="f num">${fq(r.f)}</span> <span class="m">${esc(r.modes.join(' / '))}</span></div><button class="star" data-fav="${esc(r.key)}" aria-pressed="${fav}" aria-label="В обране">${fav?'★':'☆'}</button></div><div>${esc(r.loc)}${r.call?' · <b>'+esc(r.call)+'</b>':''}</div><div class="row m"><span class="st-${r.st}">● ${ST[r.st]}</span><span>${far(c)}${c>15?', азимут '+Math.round(az)+'°':''}</span></div></summary><dl class="num"><dt>Прийом</dt><dd>${fq(r.f)} МГц</dd><dt>Передача</dt><dd>${tx} МГц</dd>${[['Зсув',r.off==null?'не вказано':r.off?r.off+' МГц':'симплекс'],['Тон',r.tone],['Color Code',r.cc],['Слот',r.ts],['Групи',r.tg]].filter(a=>a[1]!=null).map(a=>`<dt>${a[0]}</dt><dd>${esc(a[1])}</dd>`).join('')}</dl>${r.note?`<p class="m">${esc(r.note)}</p>`:''}</details>`};
+const none='<p class="m">Тиша в ефірі. Такого немає.</p>';
+function drawRep(){const q=$('q').value.trim().toLowerCase().replace(',','.');
+  const v=R.filter(r=>pass(r)&&(!q||[r.loc,r.call,fq(r.f),r.f+''].join(' ').toLowerCase().includes(q))).map(r=>[dist(r.p)[0],r]).sort((a,b)=>a[0]-b[0]||a[1].f-b[1].f);
+  $('repN').textContent=`Знайдено: ${v.length}${catalogDate?', каталог від '+catalogDate:''}. Спершу найближчі до місця «${S.place.n}».`;$('repList').innerHTML=v.map(a=>card(a[1])).join('')||(mode=='★'?'<p class="m">Обраних ще немає. Торкнись зірочки на картці.</p>':none)}
+function drawMap(){const by={};R.filter(pass).forEach(r=>(by[r.site]??=[]).push(r));if(site&&!by[site])site=null;
+  const[mx,my]=xy(S.place.p);
+  $('ua').innerHTML=`<path d="${LAND}"/>`+Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([s,l])=>{const[x,y]=xy([0,1].map(i=>l.reduce((t,o)=>t+o.p[i],0)/l.length)),r=30+6*Math.sqrt(l.length);return`<g class="s" data-site="${esc(s)}" tabindex="0" role="button" aria-label="${esc(s)}: ${l.length}"><circle cx="${x}" cy="${y}" r="${r+14}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${s==site?'var(--amb)':'var(--grn)'}" stroke="var(--bg)" stroke-width="5"/><text x="${x}" y="${y}" font-size="36" fill="var(--on)">${l.length}</text><text x="${x}" y="${y+r+22}" font-size="31" fill="var(--ink)">${esc(s)}</text></g>`}).join('')
+  +`<path d="M${mx} ${my-20}l16 20-16 20-16-20z" style="fill:var(--cyn);stroke:var(--bg);stroke-width:4" pointer-events="none"/>`;
+  $('mapList').innerHTML=site?`<h2>${esc(site)}: ${by[site].length}</h2>`+by[site].map(card).join(''):`<p class="m"><span style="color:var(--cyn)">◆</span> твоє місце: ${esc(S.place.n)}</p>`+Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([s,l])=>`<button class="card row" style="width:100%;min-height:48px" data-site="${esc(s)}"><span>${esc(s)}</span><b class="num" style="color:var(--grn)">${l.length}</b></button>`).join('')}
+function drawDmr(){const q=$('qt').value.trim().toLowerCase();$('tgList').innerHTML=TG.filter(t=>t.join(' ').toLowerCase().includes(q)).map(t=>`<div class="card"><b class="num" style="color:var(--cyn);font-size:19px">${t[0]}</b> <b>${t[1]}</b><div class="m">${t[2]}</div></div>`).join('')||none;
+  $('dmrList').innerHTML=R.filter(r=>r.modes.includes('DMR')).map(card).join('')}
+const lists=()=>{document.querySelectorAll('[data-chips]').forEach(b=>{if(!b.children.length)b.innerHTML=FM.map(m=>`<button data-mode="${m}">${m=='★'?'★ Обрані':m}</button>`).join('');for(const c of b.children)c.setAttribute('aria-pressed',c.dataset.mode==mode)});drawRep();drawMap();drawDmr()};
+
+// ---------- Довідники, налаштування ----------
+$('bandList').innerHTML=BANDS.map(b=>`<div class="card"><div class="row"><b style="font-size:19px">${b[0]}</b><span class="m">${b[4]}</span></div><div class="num" style="color:var(--grn)">${b[1]} - ${b[2]} МГц</div>${b[3]?`<div class="num m">FT8: ${b[3].toFixed(3)}</div>`:''}<div class="m">${b[5]}</div></div>`).join('');
+$('modeList').innerHTML=MODES.map(m=>`<div class="card"><b style="font-size:19px;color:var(--grn)">${m[0]}</b><p>${m[1]}</p><p class="m">Для чого: ${m[2]}.</p><p class="m">Що треба: ${m[3]}.</p></div>`).join('');
+function setup(){document.documentElement.dataset.look=S.look;document.querySelector('meta[name=theme-color]').content=S.look=='light'?'#f4f7f3':'#0a0f0a';
+  $('place').innerHTML=(PLACES[S.place.n]?'':`<option>${esc(S.place.n)}</option>`)+Object.keys(PLACES).map(n=>`<option>${n}</option>`).join('');$('place').value=S.place.n;
+  for(const i of['unit','look'])for(const c of $(i).children)c.setAttribute('aria-pressed',c.dataset.v==S[i])}
+function setPlace(n,p){S.place={n,p};put('place',S.place);$('locMsg').textContent=`Місце: ${n}, локатор ${grid(p)}`;setup();lists()}
+$('place').onchange=e=>PLACES[e.target.value]&&setPlace(e.target.value,PLACES[e.target.value]);
+$('loc').oninput=e=>{const v=e.target.value.trim(),p=unGrid(v);if(p)setPlace(v.toUpperCase(),p);else $('locMsg').textContent=v.length>5?'Не схоже на локатор. Приклад: KO50FK':''};
+$('gpsWrap').hidden=framed||!navigator.geolocation;
+$('gps').onclick=()=>{$('locMsg').textContent='Шукаю супутники…';navigator.geolocation.getCurrentPosition(g=>setPlace('Моє місце',[g.coords.latitude,g.coords.longitude]),()=>$('locMsg').textContent='GPS не дозволено або недоступний. Обери місто чи введи локатор.',{timeout:15e3})};
+$('q').oninput=drawRep;$('qt').oninput=drawDmr;
+const net=()=>{$('net').textContent=navigator.onLine?'● онлайн':'● офлайн';$('net').style.color=navigator.onLine?'var(--grn)':'var(--red)'};
+addEventListener('online',()=>{net();load()});addEventListener('offline',net);
+
+// ---------- Навігація ----------
+const VIEWS=[...document.querySelectorAll('main>section')].map(s=>s.id.slice(2)),pos={};
+function route(){const h=location.hash.slice(1),n=VIEWS.includes(h)?h:'clock';pos[view]=scrollY;view=n;
+  VIEWS.forEach(v=>$('v-'+v).hidden=v!=n);const tab=['bands','modes','prop','setup','about'].includes(n)?'more':n;
+  document.querySelectorAll('#tabs button').forEach(b=>b.dataset.go==tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  scrollTo(0,pos[n]||0);minute='';tick()}
+const pick=g=>{site=site==g.dataset.site?null:g.dataset.site;drawMap()};
+addEventListener('click',e=>{const t=e.target,x=s=>t.closest(s);let b;
+  if(b=x('[data-fav]')){e.preventDefault();const k=b.dataset.fav;S.fav.has(k)?S.fav.delete(k):S.fav.add(k);put('fav',[...S.fav]);const f=S.fav.has(k);document.querySelectorAll('[data-fav]').forEach(o=>{if(o.dataset.fav==k){o.textContent=f?'★':'☆';o.setAttribute('aria-pressed',f)}})}
+  else if(b=x('[data-go]')){if(location.hash.slice(1)==b.dataset.go)scrollTo(0,0);else location.hash=b.dataset.go}
+  else if(b=x('[data-mode]')){mode=b.dataset.mode;lists()}
+  else if(b=x('[data-site]'))pick(b);
+  else if(b=x('#unit button,#look button')){const k=b.parentNode.id;S[k]=b.dataset.v;put(k,S[k]);setup();lists()}});
+$('ua').onkeydown=e=>{const g=e.target.closest('[data-site]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(g)}};
+addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();load()}});
+setup();lists();catalog();net();drawProp();route();load();setInterval(tick,1000);
+if(!framed&&'serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

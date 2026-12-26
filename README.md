@@ -50,6 +50,17 @@ those stores and also update only from the same store.
 | 0.2.0 | Weather, drone flight weather rating, FPV reference, Exclusion Zone history and landmarks, S.T.A.L.K.E.R. references |
 | 0.1.0 | First release: dashboard, map, repeaters, DMR, bands, digital modes, propagation, English and Ukrainian |
 
+## iPhone (web app)
+
+`web/` is a Ukrainian-language web app for iPhone: UTC dial with day and night and the FT8 cycle, sun times, map,
+repeaters, DMR, bands, digital modes and NOAA propagation. Open https://gm3nnnlab.github.io/byl-Ham-clock-/app/ in
+Safari, then Share > Add to Home Screen. It uses the same `catalog.json` as the Android app, works offline after the
+first visit, and keeps the chosen place and GPS position on the phone. Weather, the Zone, FPV and radiation screens are
+Android only.
+
+The "Publish web app" workflow puts it on GitHub Pages. It needs Settings > Pages > Source: GitHub Actions, once. To
+try it locally: `tools/web_site.sh /tmp/site && python3 -m http.server -d /tmp/site`.
+
 ## Build and run
 
 Requirements: JDK 17 or newer, Android SDK with platform 36 (Android Studio installs both).

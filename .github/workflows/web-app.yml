@@ -1,0 +1,63 @@
+name: Publish web app
+
+# Publishes the iPhone web app (web/) on GitHub Pages at https://<owner>.github.io/<repository>/app/.
+# A Pages deployment replaces the whole site, so once the F-Droid repository is online this workflow does not deploy:
+# it starts "Publish F-Droid repository" instead, which publishes both together.
+# Needs Settings > Pages > Source: GitHub Actions, once.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "app/src/main/assets/catalog.json"
+      - "tools/web_site.sh"
+      - ".github/workflows/web-app.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}app/
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check whether the F-Droid repository is online
+        id: fdroid
+        run: |
+          code=$(curl -sS -L -o /dev/null -w '%{http_code}' --retry 3 "https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/fdroid/repo/index-v1.json")
+          echo "F-Droid index: HTTP $code"
+          case "$code" in
+            200) echo "online=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "online=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Cannot tell whether the F-Droid repository is online (HTTP $code). Not deploying, to avoid deleting it."; exit 1 ;;
+          esac
+      - name: Publish together with the F-Droid repository
+        if: steps.fdroid.outputs.online == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run fdroid-repo.yml --ref main
+      - name: Build the site
+        if: steps.fdroid.outputs.online == 'false'
+        run: |
+          tools/web_site.sh site
+          echo '<!doctype html><meta charset="utf-8"><title>Chornobyl HamDash</title><meta http-equiv="refresh" content="0;url=app/"><a href="app/">Chornobyl HamDash</a>' > site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.fdroid.outputs.online == 'false'
+        with:
+          path: site
+      - name: Publish on GitHub Pages
+        if: steps.fdroid.outputs.online == 'false'
+        id: deploy
+        uses: actions/deploy-pages@v4
