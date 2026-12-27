@@ -1,6 +1,4 @@
-# Chornobyl HamDash
 
-By **Yevhen "CUBE" Honchar** ([@gm3nnnlab](https://github.com/gm3nnnlab)).
 
 Native Android dashboard for licensed radio amateurs working in the Chornobyl region, in the spirit of HamClock.
 It collects public amateur radio information in one place: repeaters (DMR, FM, D-STAR, C4FM), DMR parameters and
